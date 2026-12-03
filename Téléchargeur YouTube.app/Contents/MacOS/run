@@ -1,0 +1,11 @@
+#!/bin/bash
+cd "$(dirname "$0")/../Resources/app" || exit 1
+
+if ! command -v python3 >/dev/null 2>&1; then
+  osascript -e 'display dialog "Python 3 est requis.\n\nInstallez-le gratuitement depuis python.org puis relancez l'"'"'app." with title "Téléchargeur YouTube" buttons {"OK"} default button 1 with icon stop'
+  exit 1
+fi
+
+python3 -c "import yt_dlp" 2>/dev/null || python3 -m pip install --user -r requirements.txt
+
+python3 webapp.py
