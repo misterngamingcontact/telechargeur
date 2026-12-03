@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Téléchargeur YouTube</title>
+<style>
+  :root { --bg:#0f1420; --card:#1a2233; --accent:#ff4d4d; --ok:#2ecc71; --txt:#e8ecf4; --muted:#8b96ab; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--txt); font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; display:flex; justify-content:center; padding:32px 16px; }
+  .app { width:100%; max-width:720px; }
+  h1 { font-size:1.5rem; margin-bottom:4px; }
+  h1 span { color:var(--accent); }
+  .sub { color:var(--muted); font-size:.9rem; margin-bottom:20px; }
+  .banner { background:#3d2f14; border:1px solid #8a6d1f; color:#ffd970; border-radius:10px; padding:14px 16px; font-size:.9rem; margin-bottom:18px; line-height:1.6; }
+  .banner code { background:#0d1220; padding:2px 6px; border-radius:5px; font-size:.82rem; }
+  .banner.ok { background:#12331f; border-color:#1f8a44; color:#7be3a2; }
+  .card { background:var(--card); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 4px 20px rgba(0,0,0,.35); }
+  label { display:block; font-size:.85rem; color:var(--muted); margin:12px 0 6px; }
+  input[type=text], select { width:100%; padding:11px 13px; border-radius:9px; border:1px solid #2c3a50; background:#0d1220; color:var(--txt); font-size:1rem; outline:none; }
+  input[type=text]:focus, select:focus { border-color:var(--accent); }
+  button { cursor:pointer; border:none; border-radius:9px; padding:12px 20px; font-size:1rem; font-weight:600; color:#fff; transition:filter .15s; }
+  button:hover { filter:brightness(1.15); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .go { background:var(--accent); width:100%; margin-top:18px; font-size:1.05rem; }
+  .cancel { background:#3a4358; margin-top:10px; width:100%; }
+  .bar { height:12px; background:#0d1220; border-radius:7px; overflow:hidden; margin-top:14px; }
+  .bar > div { height:100%; width:0%; background:linear-gradient(90deg,var(--accent),#ff8a5c); transition:width .4s; border-radius:7px; }
+  .status { font-size:.9rem; color:var(--muted); margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .log { font-family:ui-monospace,Consolas,monospace; font-size:.78rem; color:var(--muted); background:#0d1220; border-radius:9px; padding:12px; max-height:140px; overflow-y:auto; margin-top:12px; line-height:1.5; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  td { padding:9px 6px; border-bottom:1px solid #232c40; }
+  td a { color:#6cb6ff; text-decoration:none; font-weight:600; }
+  td.size { color:var(--muted); text-align:right; white-space:nowrap; }
+  .empty { color:var(--muted); font-size:.88rem; text-align:center; padding:14px; }
+  .done td a { color:var(--ok); }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>📥 Téléchargeur <span>YouTube</span></h1>
+  <div class="sub">240p → 2160p · 60 fps prioritaire · MP4</div>
+
+  <div class="banner" id="banner">Vérification du serveur local…</div>
+
+  <div class="card">
+    <label>URL de la vidéo</label>
+    <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
+    <label>Qualité</label>
+    <select id="quality">
+      <option>240p</option><option>360p</option><option>480p</option>
+      <option>720p</option><option selected>1080p</option>
+      <option>1440p</option><option>2160p</option>
+    </select>
+    <button class="go" id="go">⬇ Télécharger</button>
+    <button class="cancel" id="cancel" disabled>Annuler</button>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="status" id="status">Prêt.</div>
+    <div class="log" id="log" hidden></div>
+  </div>
+
+  <div class="card">
+    <label style="margin-top:0">Fichiers téléchargés</label>
+    <div id="files" class="empty">Aucun fichier pour l'instant.</div>
+  </div>
+</div>
+
+<script>
+const LOCAL = "http://127.0.0.1:8765";
+const API = (location.protocol === "http:" || location.protocol === "https:")
+  && (location.port === "8765" || location.hostname === "localhost") ? "" : LOCAL;
+
+const $ = id => document.getElementById(id);
+const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+let jobId = null, timer = null;
+
+async function ping() {
+  try {
+    const r = await fetch(API + "/api/files");
+    if (!r.ok) throw 0;
+    $("banner").className = "banner ok";
+    $("banner").innerHTML = "✅ Serveur local connecté — tout fonctionne.";
+    refreshFiles();
+  } catch (e) {
+    $("banner").className = "banner";
+    $("banner").innerHTML =
+      "⚠️ Le serveur local n'est pas lancé. Ce site pilote <b>votre ordinateur</b> : " +
+      "ouvrez un Terminal sur votre Mac et lancez :<br>" +
+      "<code>cd ~/Downloads/telechargeur-main</code><br>" +
+      "<code>python3 webapp.py</code><br>" +
+      "Puis rechargez cette page.";
+  }
+}
+
+$("go").onclick = async () => {
+  const url = $("url").value.trim();
+  if (!url) { $("status").textContent = "Collez d'abord une URL."; return; }
+  try {
+    const r = await fetch(API + "/api/start", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({url, quality: $("quality").value})});
+    const d = await r.json();
+    if (!d.id) { $("status").textContent = "Requête invalide."; return; }
+    jobId = d.id;
+    $("go").disabled = true; $("cancel").disabled = false;
+    $("log").hidden = false; $("log").innerHTML = "";
+    $("fill").style.width = "0%";
+    $("status").textContent = "Démarrage…";
+    timer = setInterval(poll, 800);
+  } catch (e) { $("status").textContent = "Serveur inaccessible."; }
+};
+
+$("cancel").onclick = async () => {
+  if (!jobId) return;
+  try {
+    await fetch(API + "/api/cancel", {method:"POST",
+      headers:{"Content-Type":"application/json"}, body: JSON.stringify({id: jobId})});
+  } catch (e) {}
+};
+
+async function poll() {
+  if (!jobId) return;
+  const r = await fetch(API + "/api/status?id=" + jobId);
+  if (!r.ok) { clearInterval(timer); return; }
+  const d = await r.json();
+  $("fill").style.width = d.percent + "%";
+  $("status").textContent = d.message;
+  $("log").innerHTML = d.log.map(esc).join("<br>");
+  $("log").scrollTop = $("log").scrollHeight;
+  if (d.status !== "running") {
+    clearInterval(timer); timer = null;
+    $("go").disabled = false; $("cancel").disabled = true;
+    jobId = null;
+    refreshFiles();
+  }
+}
+
+async function refreshFiles() {
+  try {
+    const r = await fetch(API + "/api/files");
+    const files = await r.json();
+    if (!files.length) { $("files").className = "empty"; $("files").textContent = "Aucun fichier pour l'instant."; return; }
+    $("files").className = "";
+    $("files").innerHTML = "<table>" + files.map(f =>
+      '<tr class="done"><td><a href="' + API + '/api/file?name=' + encodeURIComponent(f.name) + '">⬇ ' + esc(f.name) + '</a></td>' +
+      '<td class="size">' + (f.size/1048576).toFixed(1) + ' Mo</td></tr>').join("") + "</table>";
+  } catch (e) {}
+}
+
+ping();
+</script>
+</body>
+</html>
