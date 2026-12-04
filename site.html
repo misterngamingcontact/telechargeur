@@ -7,94 +7,127 @@
 <style>
   * { box-sizing:border-box; margin:0; }
   body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-         background:#fff; color:#111; padding:40px 16px; display:flex; justify-content:center; }
-  .app { width:100%; max-width:560px; }
-  h1 { font-size:1.15rem; font-weight:600; letter-spacing:-.01em; }
-  .sub { color:#777; font-size:.82rem; margin:4px 0 24px; }
-  .banner { border:1px solid #ddd; border-radius:6px; padding:10px 12px; font-size:.82rem; color:#555; margin-bottom:20px; }
-  .banner.ok { border-color:#bbb; color:#333; }
-  .banner code { background:#f4f4f4; padding:1px 5px; border-radius:4px; font-size:.78rem; }
-  label { display:block; font-size:.78rem; color:#777; margin:14px 0 5px; text-transform:uppercase; letter-spacing:.04em; }
-  input[type=text], select { width:100%; padding:9px 10px; border:1px solid #ccc; border-radius:6px;
-         font-size:.95rem; background:#fff; color:#111; outline:none; }
-  input[type=text]:focus, select:focus { border-color:#111; }
-  button { cursor:pointer; border:1px solid #111; background:#111; color:#fff; border-radius:6px;
-           padding:10px 18px; font-size:.9rem; }
-  button:hover { background:#333; }
-  button:disabled { opacity:.4; cursor:not-allowed; }
-  button.ghost { background:#fff; color:#111; }
-  button.ghost:hover { background:#f2f2f2; }
-  .go { width:100%; margin-top:20px; }
-  .cancel { width:100%; margin-top:8px; }
-  .bar { height:4px; background:#eee; border-radius:2px; overflow:hidden; margin-top:16px; }
-  .bar > div { height:100%; width:0%; background:#111; transition:width .4s; }
-  .status { font-size:.8rem; color:#777; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .log { font-family:ui-monospace,Menlo,monospace; font-size:.72rem; color:#888; background:#fafafa;
-         border:1px solid #eee; border-radius:6px; padding:10px; max-height:120px; overflow-y:auto;
-         margin-top:10px; line-height:1.5; }
-  details { margin-top:18px; border-top:1px solid #eee; padding-top:4px; }
-  summary { cursor:pointer; font-size:.82rem; color:#777; padding:8px 0; user-select:none; }
-  summary:hover { color:#111; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
-  table { width:100%; border-collapse:collapse; font-size:.85rem; }
-  td { padding:8px 4px; border-bottom:1px solid #eee; }
-  td a { color:#111; text-decoration:underline; text-underline-offset:2px; }
-  td.size { color:#999; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .empty { color:#999; font-size:.85rem; text-align:center; padding:12px; }
-  h2 { font-size:.78rem; color:#777; text-transform:uppercase; letter-spacing:.04em; margin:26px 0 4px; }
-  .chk { display:flex; align-items:center; gap:8px; text-transform:none; letter-spacing:0; font-size:.85rem; color:#111; }
-  .chk input { width:auto; }
+         background:#0b0d10; color:#e8eaed; min-height:100vh;
+         display:flex; justify-content:center; padding:48px 16px; }
+  .app { width:100%; max-width:600px; }
+  .head { margin-bottom:28px; }
+  .head h1 { font-size:1.35rem; font-weight:700; letter-spacing:-.02em; }
+  .head h1 em { font-style:normal; color:#ff5a52; }
+  .head p { color:#9aa0a6; font-size:.85rem; margin-top:5px; }
+  .banner { background:#14171c; border:1px solid #23272f; border-radius:12px;
+            padding:12px 14px; font-size:.82rem; color:#9aa0a6; margin-bottom:22px; line-height:1.7; }
+  .banner.ok { color:#7ee2a8; border-color:#1f4030; }
+  .banner code { background:#0e1013; border:1px solid #23272f; padding:2px 7px; border-radius:6px;
+                 font-family:ui-monospace,Menlo,monospace; font-size:.76rem; color:#e8eaed; }
+  .card { background:#14171c; border:1px solid #23272f; border-radius:16px; padding:24px; }
+  label { display:block; font-size:.74rem; font-weight:600; color:#9aa0a6;
+          text-transform:uppercase; letter-spacing:.08em; margin:0 0 7px; }
+  .field { margin-bottom:18px; }
+  input[type=text], select { width:100%; padding:13px 14px; background:#0e1013; border:1px solid #2a2f38;
+         border-radius:11px; color:#e8eaed; font-size:1rem; outline:none; transition:border .15s; }
+  input[type=text]::placeholder { color:#565b63; }
+  input[type=text]:focus, select:focus { border-color:#ff5a52; }
+  select { appearance:none; -webkit-appearance:none;
+           background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239aa0a6' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+           background-repeat:no-repeat; background-position:right 14px center; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  details { margin:20px 0 0; border-top:1px solid #23272f; padding-top:6px; }
+  summary { cursor:pointer; font-size:.82rem; color:#9aa0a6; padding:10px 0 4px; user-select:none; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:"+ "; color:#ff5a52; }
+  details[open] summary::before { content:"− "; }
+  summary:hover { color:#e8eaed; }
+  .chk { display:flex; align-items:center; gap:9px; text-transform:none; letter-spacing:0;
+         font-size:.86rem; font-weight:400; color:#e8eaed; margin:13px 0 0; }
+  .chk input { width:16px; height:16px; accent-color:#ff5a52; }
+  .btn { display:block; width:100%; margin-top:22px; padding:14px; border:none; border-radius:12px;
+         background:linear-gradient(135deg,#ff5a52,#ff7a45); color:#fff; font-size:.98rem; font-weight:700;
+         cursor:pointer; transition:filter .15s, transform .05s; }
+  .btn:hover { filter:brightness(1.08); }
+  .btn:active { transform:scale(.995); }
+  .btn:disabled { opacity:.35; cursor:not-allowed; }
+  .btn2 { display:block; width:100%; margin-top:9px; padding:12px; border-radius:11px;
+          background:transparent; border:1px solid #2a2f38; color:#9aa0a6; font-size:.88rem;
+          font-weight:600; cursor:pointer; transition:all .15s; }
+  .btn2:hover { border-color:#4a505a; color:#e8eaed; }
+  .btn2:disabled { opacity:.35; cursor:not-allowed; }
+  .bar { height:6px; background:#0e1013; border:1px solid #23272f; border-radius:4px; overflow:hidden; margin-top:20px; }
+  .bar > div { height:100%; width:0%; border-radius:4px;
+               background:linear-gradient(90deg,#ff5a52,#ff7a45); transition:width .4s; }
+  .status { font-size:.82rem; color:#9aa0a6; margin-top:10px; white-space:nowrap;
+            overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.72rem; color:#6b7078; background:#0e1013;
+         border:1px solid #23272f; border-radius:10px; padding:11px 13px; max-height:130px;
+         overflow-y:auto; margin-top:12px; line-height:1.65; }
+  h2 { font-size:.74rem; font-weight:600; color:#9aa0a6; text-transform:uppercase;
+       letter-spacing:.08em; margin:30px 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  td { padding:11px 6px; border-bottom:1px solid #1d2128; }
+  tr:last-child td { border-bottom:none; }
+  td a { color:#e8eaed; text-decoration:none; font-weight:500; }
+  td a:hover { color:#ff5a52; }
+  td.size { color:#6b7078; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .empty { color:#565b63; font-size:.85rem; text-align:center; padding:16px;
+           background:#14171c; border:1px solid #23272f; border-radius:12px; }
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>Telechargeur YouTube</h1>
-  <div class="sub">240p - 2160p, 60 fps prioritaire. Ce site pilote le serveur local de votre ordinateur.</div>
+  <div class="head">
+    <h1>Telechargeur <em>YouTube</em></h1>
+    <p>Collez un lien, choisissez la qualite, c'est tout.</p>
+  </div>
 
   <div class="banner" id="banner">Verification du serveur...</div>
 
-  <label>URL</label>
-  <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
-
-  <label>Qualite</label>
-  <select id="quality">
-    <option>240p</option><option>360p</option><option>480p</option><option>720p</option>
-    <option selected>1080p</option><option>1440p</option><option>2160p</option><option>max</option>
-  </select>
-
-  <details>
-    <summary>Plus d'options</summary>
-    <div class="grid">
-      <div>
-        <label>Conteneur</label>
-        <select id="container"><option>mp4</option><option>mkv</option><option>webm</option></select>
-      </div>
-      <div>
-        <label>Audio seul</label>
-        <select id="audio"><option value="">non</option><option>mp3</option><option>m4a</option><option>opus</option></select>
-      </div>
-      <div>
-        <label>Sous-titres</label>
-        <select id="subs"><option value="">aucun</option><option>fr</option><option>en</option><option>es</option><option>de</option><option value="all">toutes</option></select>
-      </div>
-      <div>
-        <label>Vitesse max (Mo/s)</label>
-        <input type="text" id="rate" placeholder="illimite">
-      </div>
+  <div class="card">
+    <div class="field">
+      <label>URL de la video</label>
+      <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
     </div>
-    <label class="chk"><input type="checkbox" id="playlist"> Telecharger toute la playlist</label>
-    <label class="chk"><input type="checkbox" id="embed"> Integrer metadonnees et miniature</label>
-  </details>
 
-  <button class="go" id="go">Telecharger</button>
-  <button class="cancel ghost" id="cancel" disabled>Annuler</button>
+    <div class="field">
+      <label>Qualite</label>
+      <select id="quality">
+        <option>240p</option><option>360p</option><option>480p</option><option>720p</option>
+        <option selected>1080p</option><option>1440p</option><option>2160p</option><option>max</option>
+      </select>
+    </div>
 
-  <div class="bar"><div id="fill"></div></div>
-  <div class="status" id="status">Pret.</div>
-  <div class="log" id="log" hidden></div>
+    <details>
+      <summary>Plus d'options</summary>
+      <div class="grid2 field">
+        <div>
+          <label>Conteneur</label>
+          <select id="container"><option>mp4</option><option>mkv</option><option>webm</option></select>
+        </div>
+        <div>
+          <label>Audio seul</label>
+          <select id="audio"><option value="">non</option><option>mp3</option><option>m4a</option><option>opus</option></select>
+        </div>
+        <div>
+          <label>Sous-titres</label>
+          <select id="subs"><option value="">aucun</option><option>fr</option><option>en</option><option>es</option><option>de</option><option value="all">toutes</option></select>
+        </div>
+        <div>
+          <label>Vitesse max (Mo/s)</label>
+          <input type="text" id="rate" placeholder="illimite">
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="playlist"> Telecharger toute la playlist</label>
+      <label class="chk"><input type="checkbox" id="embed"> Integrer metadonnees et miniature</label>
+    </details>
+
+    <button class="btn" id="go">Telecharger</button>
+    <button class="btn2" id="cancel" disabled>Annuler</button>
+
+    <div class="bar"><div id="fill"></div></div>
+    <div class="status" id="status">Pret.</div>
+    <div class="log" id="log" hidden></div>
+  </div>
 
   <h2>Fichiers telecharges</h2>
-  <div id="files" class="empty">Aucun fichier.</div>
+  <div id="files" class="empty">Aucun fichier pour le moment.</div>
 </div>
 
 <script>
@@ -111,11 +144,12 @@ async function ping() {
     const r = await fetch(API + "/api/files");
     if (!r.ok) throw 0;
     $("banner").className = "banner ok";
-    $("banner").textContent = "Serveur local connecte.";
+    $("banner").textContent = "Pret. Le serveur local fonctionne.";
     refreshFiles();
   } catch (e) {
     $("banner").className = "banner";
-    $("banner").innerHTML = "Serveur local non lance. Dans un terminal :<br>" +
+    $("banner").innerHTML = "Le serveur local n'est pas lance. Ouvrez l'application " +
+      "<b>Telechargeur YouTube</b>, ou dans un terminal :<br>" +
       "<code>cd ~/Downloads/telechargeur-main</code><br><code>python3 webapp.py</code>";
   }
 }
@@ -133,7 +167,7 @@ function readOptions() {
 
 $("go").onclick = async () => {
   const url = $("url").value.trim();
-  if (!url) { $("status").textContent = "Collez une URL."; return; }
+  if (!url) { $("status").textContent = "Collez d'abord une URL."; return; }
   try {
     const r = await fetch(API + "/api/start", {method:"POST",
       headers:{"Content-Type":"application/json"},
@@ -178,7 +212,7 @@ async function refreshFiles() {
   try {
     const r = await fetch(API + "/api/files");
     const files = await r.json();
-    if (!files.length) { $("files").className = "empty"; $("files").textContent = "Aucun fichier."; return; }
+    if (!files.length) { $("files").className = "empty"; $("files").textContent = "Aucun fichier pour le moment."; return; }
     $("files").className = "";
     $("files").innerHTML = "<table>" + files.map(f =>
       '<tr><td><a href="' + API + '/api/file?name=' + encodeURIComponent(f.name) + '">' + esc(f.name) + '</a></td>' +
