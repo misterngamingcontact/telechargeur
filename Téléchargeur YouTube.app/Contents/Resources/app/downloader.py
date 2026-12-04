@@ -31,6 +31,7 @@ QUALITIES = {
 }
 
 QUALITY_BY_LABEL = {label: height for label, height in QUALITIES.values()}
+QUALITY_BY_LABEL["max"] = None
 
 
 class Cancelled(Exception):
@@ -91,11 +92,12 @@ def make_hook(cb=None, state=None):
     return hook
 
 
-def build_opts(height: int, outdir: Path, cb=None, state=None) -> dict:
+def build_opts(height, outdir: Path, cb=None, state=None, options: dict = None) -> dict:
+    o = options or {}
     opts = {
-        "format": format_selector(height),
+        "format": format_selector(height) if height else "bestvideo+bestaudio/best",
         "outtmpl": str(outdir / "%(title)s [%(height)sp%(fps)sfps].%(ext)s"),
-        "merge_output_format": "mp4",
+        "merge_output_format": o.get("container", "mp4"),
         "ffmpeg_location": _FFMPEG,
         "restrictfilenames": True,
         "noprogress": cb is not None,
@@ -103,19 +105,54 @@ def build_opts(height: int, outdir: Path, cb=None, state=None) -> dict:
         "no_warnings": False,
         "progress_hooks": [make_hook(cb, state)],
     }
+
+    audio = o.get("audio")
+    postprocessors = []
+    if audio:
+        opts["format"] = "bestaudio/best"
+        opts["outtmpl"] = str(outdir / "%(title)s.%(ext)s")
+        postprocessors.append({
+            "key": "FFmpegExtractAudio",
+            "preferredcodec": audio,
+            "preferredquality": "0",
+        })
+
+    if not o.get("playlist", False):
+        opts["noplaylist"] = True
+
+    subs = o.get("subs")
+    if subs:
+        opts["writesubtitles"] = True
+        opts["subtitleslangs"] = ["all"] if subs == "all" else [subs]
+
+    if o.get("embed"):
+        opts["writethumbnail"] = True
+        postprocessors.append({"key": "FFmpegMetadata"})
+        postprocessors.append({"key": "EmbedThumbnail"})
+
+    rate = o.get("rate")
+    if rate:
+        try:
+            opts["ratelimit"] = float(rate) * 1024 * 1024
+        except (TypeError, ValueError):
+            pass
+
+    if postprocessors:
+        opts["postprocessors"] = postprocessors
     return opts
 
 
-def download(url: str, height: int, outdir: Path, cb=None, state=None) -> Path:
+def download(url: str, height, outdir: Path, cb=None, state=None, options: dict = None) -> Path:
     """Télécharge la vidéo ; renvoie le dossier de destination.
 
     cb(percent, message) est appelé pendant le téléchargement.
     Mettre state["cancel"] = True pour annuler.
+    options : dict (container, audio, subs, playlist, embed, rate).
     """
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     try:
-        with yt_dlp.YoutubeDL(build_opts(height, outdir, cb, state)) as ydl:
+        with yt_dlp.YoutubeDL(build_opts(height, outdir, cb, state, options)) as ydl:
             ydl.download([url])
     except (Cancelled, yt_dlp.utils.DownloadError) as e:
         if state and state.get("cancel"):

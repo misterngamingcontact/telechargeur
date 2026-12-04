@@ -3,72 +3,104 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Téléchargeur YouTube</title>
+<title>Telechargeur YouTube</title>
 <style>
-  :root { --bg:#0f1420; --card:#1a2233; --accent:#ff4d4d; --ok:#2ecc71; --txt:#e8ecf4; --muted:#8b96ab; }
   * { box-sizing:border-box; margin:0; }
-  body { background:var(--bg); color:var(--txt); font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; display:flex; justify-content:center; padding:32px 16px; }
-  .app { width:100%; max-width:720px; }
-  h1 { font-size:1.5rem; margin-bottom:4px; }
-  h1 span { color:var(--accent); }
-  .sub { color:var(--muted); font-size:.9rem; margin-bottom:20px; }
-  .banner { background:#3d2f14; border:1px solid #8a6d1f; color:#ffd970; border-radius:10px; padding:14px 16px; font-size:.9rem; margin-bottom:18px; line-height:1.6; }
-  .banner code { background:#0d1220; padding:2px 6px; border-radius:5px; font-size:.82rem; }
-  .banner.ok { background:#12331f; border-color:#1f8a44; color:#7be3a2; }
-  .card { background:var(--card); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 4px 20px rgba(0,0,0,.35); }
-  label { display:block; font-size:.85rem; color:var(--muted); margin:12px 0 6px; }
-  input[type=text], select { width:100%; padding:11px 13px; border-radius:9px; border:1px solid #2c3a50; background:#0d1220; color:var(--txt); font-size:1rem; outline:none; }
-  input[type=text]:focus, select:focus { border-color:var(--accent); }
-  button { cursor:pointer; border:none; border-radius:9px; padding:12px 20px; font-size:1rem; font-weight:600; color:#fff; transition:filter .15s; }
-  button:hover { filter:brightness(1.15); }
-  button:disabled { opacity:.45; cursor:not-allowed; }
-  .go { background:var(--accent); width:100%; margin-top:18px; font-size:1.05rem; }
-  .cancel { background:#3a4358; margin-top:10px; width:100%; }
-  .bar { height:12px; background:#0d1220; border-radius:7px; overflow:hidden; margin-top:14px; }
-  .bar > div { height:100%; width:0%; background:linear-gradient(90deg,var(--accent),#ff8a5c); transition:width .4s; border-radius:7px; }
-  .status { font-size:.9rem; color:var(--muted); margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .log { font-family:ui-monospace,Consolas,monospace; font-size:.78rem; color:var(--muted); background:#0d1220; border-radius:9px; padding:12px; max-height:140px; overflow-y:auto; margin-top:12px; line-height:1.5; }
-  table { width:100%; border-collapse:collapse; font-size:.88rem; }
-  td { padding:9px 6px; border-bottom:1px solid #232c40; }
-  td a { color:#6cb6ff; text-decoration:none; font-weight:600; }
-  td.size { color:var(--muted); text-align:right; white-space:nowrap; }
-  .empty { color:var(--muted); font-size:.88rem; text-align:center; padding:14px; }
-  .done td a { color:var(--ok); }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+         background:#fff; color:#111; padding:40px 16px; display:flex; justify-content:center; }
+  .app { width:100%; max-width:560px; }
+  h1 { font-size:1.15rem; font-weight:600; letter-spacing:-.01em; }
+  .sub { color:#777; font-size:.82rem; margin:4px 0 24px; }
+  .banner { border:1px solid #ddd; border-radius:6px; padding:10px 12px; font-size:.82rem; color:#555; margin-bottom:20px; }
+  .banner.ok { border-color:#bbb; color:#333; }
+  .banner code { background:#f4f4f4; padding:1px 5px; border-radius:4px; font-size:.78rem; }
+  label { display:block; font-size:.78rem; color:#777; margin:14px 0 5px; text-transform:uppercase; letter-spacing:.04em; }
+  input[type=text], select { width:100%; padding:9px 10px; border:1px solid #ccc; border-radius:6px;
+         font-size:.95rem; background:#fff; color:#111; outline:none; }
+  input[type=text]:focus, select:focus { border-color:#111; }
+  button { cursor:pointer; border:1px solid #111; background:#111; color:#fff; border-radius:6px;
+           padding:10px 18px; font-size:.9rem; }
+  button:hover { background:#333; }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  button.ghost { background:#fff; color:#111; }
+  button.ghost:hover { background:#f2f2f2; }
+  .go { width:100%; margin-top:20px; }
+  .cancel { width:100%; margin-top:8px; }
+  .bar { height:4px; background:#eee; border-radius:2px; overflow:hidden; margin-top:16px; }
+  .bar > div { height:100%; width:0%; background:#111; transition:width .4s; }
+  .status { font-size:.8rem; color:#777; margin-top:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.72rem; color:#888; background:#fafafa;
+         border:1px solid #eee; border-radius:6px; padding:10px; max-height:120px; overflow-y:auto;
+         margin-top:10px; line-height:1.5; }
+  details { margin-top:18px; border-top:1px solid #eee; padding-top:4px; }
+  summary { cursor:pointer; font-size:.82rem; color:#777; padding:8px 0; user-select:none; }
+  summary:hover { color:#111; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  td { padding:8px 4px; border-bottom:1px solid #eee; }
+  td a { color:#111; text-decoration:underline; text-underline-offset:2px; }
+  td.size { color:#999; text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .empty { color:#999; font-size:.85rem; text-align:center; padding:12px; }
+  h2 { font-size:.78rem; color:#777; text-transform:uppercase; letter-spacing:.04em; margin:26px 0 4px; }
+  .chk { display:flex; align-items:center; gap:8px; text-transform:none; letter-spacing:0; font-size:.85rem; color:#111; }
+  .chk input { width:auto; }
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>📥 Téléchargeur <span>YouTube</span></h1>
-  <div class="sub">240p → 2160p · 60 fps prioritaire · MP4</div>
+  <h1>Telechargeur YouTube</h1>
+  <div class="sub">240p - 2160p, 60 fps prioritaire. Ce site pilote le serveur local de votre ordinateur.</div>
 
-  <div class="banner" id="banner">Vérification du serveur local…</div>
+  <div class="banner" id="banner">Verification du serveur...</div>
 
-  <div class="card">
-    <label>URL de la vidéo</label>
-    <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off">
-    <label>Qualité</label>
-    <select id="quality">
-      <option>240p</option><option>360p</option><option>480p</option>
-      <option>720p</option><option selected>1080p</option>
-      <option>1440p</option><option>2160p</option>
-    </select>
-    <button class="go" id="go">⬇ Télécharger</button>
-    <button class="cancel" id="cancel" disabled>Annuler</button>
-    <div class="bar"><div id="fill"></div></div>
-    <div class="status" id="status">Prêt.</div>
-    <div class="log" id="log" hidden></div>
-  </div>
+  <label>URL</label>
+  <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
 
-  <div class="card">
-    <label style="margin-top:0">Fichiers téléchargés</label>
-    <div id="files" class="empty">Aucun fichier pour l'instant.</div>
-  </div>
+  <label>Qualite</label>
+  <select id="quality">
+    <option>240p</option><option>360p</option><option>480p</option><option>720p</option>
+    <option selected>1080p</option><option>1440p</option><option>2160p</option><option>max</option>
+  </select>
+
+  <details>
+    <summary>Plus d'options</summary>
+    <div class="grid">
+      <div>
+        <label>Conteneur</label>
+        <select id="container"><option>mp4</option><option>mkv</option><option>webm</option></select>
+      </div>
+      <div>
+        <label>Audio seul</label>
+        <select id="audio"><option value="">non</option><option>mp3</option><option>m4a</option><option>opus</option></select>
+      </div>
+      <div>
+        <label>Sous-titres</label>
+        <select id="subs"><option value="">aucun</option><option>fr</option><option>en</option><option>es</option><option>de</option><option value="all">toutes</option></select>
+      </div>
+      <div>
+        <label>Vitesse max (Mo/s)</label>
+        <input type="text" id="rate" placeholder="illimite">
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" id="playlist"> Telecharger toute la playlist</label>
+    <label class="chk"><input type="checkbox" id="embed"> Integrer metadonnees et miniature</label>
+  </details>
+
+  <button class="go" id="go">Telecharger</button>
+  <button class="cancel ghost" id="cancel" disabled>Annuler</button>
+
+  <div class="bar"><div id="fill"></div></div>
+  <div class="status" id="status">Pret.</div>
+  <div class="log" id="log" hidden></div>
+
+  <h2>Fichiers telecharges</h2>
+  <div id="files" class="empty">Aucun fichier.</div>
 </div>
 
 <script>
 const LOCAL = "http://127.0.0.1:8765";
-const API = (location.protocol === "http:" || location.protocol === "https:")
-  && (location.port === "8765" || location.hostname === "localhost") ? "" : LOCAL;
+const API = ((location.protocol === "http:" || location.protocol === "https:")
+  && (location.port === "8765" || location.hostname === "localhost")) ? "" : LOCAL;
 
 const $ = id => document.getElementById(id);
 const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
@@ -79,33 +111,40 @@ async function ping() {
     const r = await fetch(API + "/api/files");
     if (!r.ok) throw 0;
     $("banner").className = "banner ok";
-    $("banner").innerHTML = "✅ Serveur local connecté — tout fonctionne.";
+    $("banner").textContent = "Serveur local connecte.";
     refreshFiles();
   } catch (e) {
     $("banner").className = "banner";
-    $("banner").innerHTML =
-      "⚠️ Le serveur local n'est pas lancé. Ce site pilote <b>votre ordinateur</b> : " +
-      "ouvrez un Terminal sur votre Mac et lancez :<br>" +
-      "<code>cd ~/Downloads/telechargeur-main</code><br>" +
-      "<code>python3 webapp.py</code><br>" +
-      "Puis rechargez cette page.";
+    $("banner").innerHTML = "Serveur local non lance. Dans un terminal :<br>" +
+      "<code>cd ~/Downloads/telechargeur-main</code><br><code>python3 webapp.py</code>";
   }
+}
+
+function readOptions() {
+  return {
+    container: $("container").value,
+    audio: $("audio").value || null,
+    subs: $("subs").value || null,
+    rate: parseFloat($("rate").value) || null,
+    playlist: $("playlist").checked,
+    embed: $("embed").checked,
+  };
 }
 
 $("go").onclick = async () => {
   const url = $("url").value.trim();
-  if (!url) { $("status").textContent = "Collez d'abord une URL."; return; }
+  if (!url) { $("status").textContent = "Collez une URL."; return; }
   try {
     const r = await fetch(API + "/api/start", {method:"POST",
       headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({url, quality: $("quality").value})});
+      body: JSON.stringify({url, quality: $("quality").value, ...readOptions()})});
     const d = await r.json();
-    if (!d.id) { $("status").textContent = "Requête invalide."; return; }
+    if (!d.id) { $("status").textContent = "Requete invalide."; return; }
     jobId = d.id;
     $("go").disabled = true; $("cancel").disabled = false;
     $("log").hidden = false; $("log").innerHTML = "";
     $("fill").style.width = "0%";
-    $("status").textContent = "Démarrage…";
+    $("status").textContent = "Demarrage...";
     timer = setInterval(poll, 800);
   } catch (e) { $("status").textContent = "Serveur inaccessible."; }
 };
@@ -139,10 +178,10 @@ async function refreshFiles() {
   try {
     const r = await fetch(API + "/api/files");
     const files = await r.json();
-    if (!files.length) { $("files").className = "empty"; $("files").textContent = "Aucun fichier pour l'instant."; return; }
+    if (!files.length) { $("files").className = "empty"; $("files").textContent = "Aucun fichier."; return; }
     $("files").className = "";
     $("files").innerHTML = "<table>" + files.map(f =>
-      '<tr class="done"><td><a href="' + API + '/api/file?name=' + encodeURIComponent(f.name) + '">⬇ ' + esc(f.name) + '</a></td>' +
+      '<tr><td><a href="' + API + '/api/file?name=' + encodeURIComponent(f.name) + '">' + esc(f.name) + '</a></td>' +
       '<td class="size">' + (f.size/1048576).toFixed(1) + ' Mo</td></tr>').join("") + "</table>";
   } catch (e) {}
 }
